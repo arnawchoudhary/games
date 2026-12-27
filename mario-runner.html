@@ -33,8 +33,11 @@ html, body {
   touch-action: none !important;
   overscroll-behavior: none !important;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 header {
@@ -174,7 +177,6 @@ h1 span {
   background: #50b6ff;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
   aspect-ratio: 16 / 9;
-  touch-action: none !important;
 }
 
 canvas {
@@ -182,7 +184,7 @@ canvas {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  touch-action: none !important;
+  touch-action: none;
 }
 
 /* Two-Thumb Mobile & Tablet Touch Controls */
@@ -203,6 +205,7 @@ canvas {
   display: flex;
   gap: 10px;
   pointer-events: auto;
+  touch-action: none;
 }
 
 .touch-btn {
@@ -220,12 +223,12 @@ canvas {
   font-size: 22px;
   font-weight: 900;
   pointer-events: auto;
+  touch-action: none;
   backdrop-filter: blur(8px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
   transition: transform 0.08s, background 0.08s;
-  user-select: none !important;
-  -webkit-user-select: none !important;
-  touch-action: none !important;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .touch-btn span {
   font-size: 8px;
@@ -258,612 +261,1465 @@ canvas {
   transform: scale(0.92);
 }
 
-/* Touch controls visible on mobile / touch screen */
-@media (hover: none) and (pointer: coarse) {
+/* Bottom Desktop Controls */
+.desktop-controls {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.desktop-btn {
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(180deg, #ffb833, #e68a00);
+  color: #17172b;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 15px;
+  padding: 10px 22px;
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 4px 15px rgba(255, 184, 51, 0.4);
+  transition: transform 0.1s;
+}
+.desktop-btn:active {
+  transform: scale(0.95);
+  background: #ff5e36;
+  color: white;
+}
+
+#message {
+  color: #9ab4d6;
+  font-size: 12px;
+  padding: 6px;
+  letter-spacing: 0.5px;
+  line-height: 1.6;
+}
+
+kbd {
+  background: #192a4a;
+  border: 1px solid #32538f;
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: #ffcc00;
+  font-family: monospace;
+  font-weight: 700;
+}
+
+footer {
+  padding: 12px;
+  color: #5d7599;
+  font-size: 11px;
+  margin-top: auto;
+}
+
+/* Touch Device Visibility */
+@media (hover: none) and (pointer: coarse), (max-width: 1024px) {
   #touchControls {
     display: flex;
   }
-}
-
-/* Landscape Mode layout */
-@media (orientation: landscape) and (max-height: 620px) {
-  header {
-    padding: 4px 12px;
-  }
-  h1 {
-    font-size: 15px;
-  }
-  #hud {
-    padding: 4px 10px;
-    font-size: 10px;
-  }
-  .stat-box {
-    padding: 3px 8px;
-  }
-  #game-frame {
-    border-radius: 8px;
-    max-height: calc(100vh - 80px);
-    width: auto;
-  }
-  .touch-btn {
-    width: 54px;
-    height: 54px;
-    font-size: 18px;
-  }
-  .touch-btn.jump {
-    width: 64px;
-    height: 64px;
+  .desktop-controls {
+    display: none;
   }
 }
 
-#controls-bar {
-  display: flex;
-  justify-content: center;
+/* Level Select Modal */
+#levelModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 9, 20, 0.82);
+  backdrop-filter: blur(6px);
+  z-index: 100;
   align-items: center;
-  gap: 12px;
-  padding: 10px;
-  margin-top: 4px;
+  justify-content: center;
+  padding: 16px;
 }
-.ctrl-btn {
+#levelModal.open {
+  display: flex;
+}
+.level-modal-card {
+  background: #0d1527;
+  border: 2px solid #2a4374;
+  border-radius: 16px;
+  max-width: 640px;
+  width: 100%;
+  padding: 20px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+.level-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+.level-modal-head h2 {
+  margin: 0;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  color: #ffcc00;
+  letter-spacing: 1px;
+}
+.level-modal-stats {
+  font-size: 11px;
+  color: #9ab4d6;
+  margin-bottom: 12px;
+  text-align: left;
+  flex-shrink: 0;
+}
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding-right: 4px;
+}
+.level-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   background: #111c33;
   border: 1px solid #243b66;
-  color: #00f3ff;
-  padding: 10px 24px;
   border-radius: 10px;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 14px;
-  font-weight: 800;
+  padding: 10px 6px;
   cursor: pointer;
   transition: all 0.15s;
-  touch-action: none !important;
+  text-align: center;
+  color: white;
+  position: relative;
 }
-.ctrl-btn:active {
-  background: rgba(0, 243, 255, 0.3);
-  transform: scale(0.95);
+.level-item:hover {
+  border-color: #00f3ff;
+  background: #162442;
+  transform: translateY(-1px);
 }
-.ctrl-btn.jump {
-  color: #ffcc00;
+.level-item.active {
   border-color: #ffcc00;
+  box-shadow: 0 0 12px rgba(255, 204, 0, 0.35);
+}
+.level-item.cleared {
+  border-color: rgba(0, 245, 160, 0.45);
+}
+.level-item-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+}
+.level-item-sub {
+  font-size: 9px;
+  color: #9ab4d6;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.level-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 8px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 4px;
+  margin-top: 4px;
+  background: rgba(0, 243, 255, 0.15);
+  color: #00f3ff;
+}
+.level-badge.cleared {
+  background: rgba(0, 245, 160, 0.2);
+  color: #00f5a0;
+}
+
+/* Mobile Portrait Display */
+@media (max-width: 900px) and (orientation: portrait) {
+  header {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .badge {
+    display: none;
+  }
+  .btn-header {
+    padding: 6px 8px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  @media (max-width: 440px) {
+    h1 { font-size: 14px; letter-spacing: 1px; }
+    .btn-header .btn-text { display: none; }
+    .btn-header { padding: 6px 10px; font-size: 13px; }
+  }
+  #landscapeHint {
+    display: flex;
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+  #hud {
+    font-size: 9px;
+    gap: 6px;
+    padding: 6px 10px;
+    flex-wrap: wrap;
+  }
+  .stat-box {
+    padding: 5px 8px;
+  }
+  #game-frame {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: auto;
+    background: transparent;
+    box-shadow: none;
+  }
+  #game-frame canvas {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    height: auto;
+    border-bottom: 2px solid #2a4374;
+    background: #50b6ff;
+  }
+  #touchControls {
+    position: static;
+    padding: 18px 18px 10px;
+    background: #090e1a;
+    pointer-events: auto;
+  }
+  .touch-btn {
+    width: 72px;
+    height: 72px;
+    font-size: 24px;
+  }
+  .touch-btn.jump {
+    width: 86px;
+    height: 86px;
+    font-size: 26px;
+  }
+  #message {
+    font-size: 11px;
+    padding: 6px 12px;
+  }
+}
+
+/* Fullscreen / Horizontal Landscape Mode */
+@media (orientation: landscape) and (max-height: 620px) {
+  header {
+    height: 40px;
+    padding: 4px calc(14px + env(safe-area-inset-right)) 4px calc(14px + env(safe-area-inset-left));
+  }
+  h1 { font-size: 14px; }
+  .badge { display: none; }
+  .btn-header { padding: 4px 10px; font-size: 10px; }
+  #landscapeHint {
+    display: none !important;
+  }
+  #hud {
+    padding: 4px 12px;
+    font-size: 10px;
+    gap: 8px;
+  }
+  .stat-box {
+    padding: 4px 8px;
+  }
+  #game-frame {
+    height: calc(100dvh - 88px);
+    max-height: calc(100dvh - 88px);
+    aspect-ratio: 16 / 9;
+  }
+  #touchControls {
+    padding: 0 calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left));
+  }
+  .touch-btn {
+    width: 58px;
+    height: 58px;
+    font-size: 18px;
+    opacity: 0.85;
+  }
+  .touch-btn.jump {
+    width: 68px;
+    height: 68px;
+    font-size: 20px;
+    opacity: 0.9;
+  }
+  .desktop-controls, #message, footer {
+    display: none;
+  }
 }
 </style>
 </head>
 <body>
 
 <header>
-  <div style="display:flex; align-items:center; gap:8px;">
-    <h1>MARIO <span>RUNNER</span></h1>
-    <span class="badge">RETRO 16:9</span>
-  </div>
+  <h1>MARIO <span>RUNNER</span></h1>
   <div class="header-actions">
-    <button class="btn-header danger" onclick="restart()">🔄 Restart</button>
-    <button class="btn-header" onclick="toggleFullscreen()">⛶ Fullscreen</button>
-    <a href="index.html" class="btn-header" style="text-decoration:none;">⬅ Home</a>
+    <button class="btn-header" id="btnLevels" onclick="openLevelModal()" title="Select Level (L)">🗺️ <span class="btn-text">LEVELS</span></button>
+    <button class="btn-header" id="btnFullscreen" onclick="toggleFullscreen()" title="Toggle Fullscreen Horizontal View">⛶ <span class="btn-text">FULLSCREEN</span></button>
+    <button class="btn-header danger" id="btnRestart" onclick="restart()" title="Restart Game (or press R)">🔄 <span class="btn-text">RESTART</span></button>
+    <div class="badge">ARNAW STUDIOS</div>
   </div>
 </header>
 
+<!-- Horizontal Landscape helper for mobile -->
 <div id="landscapeHint">
-  <span>📱 Rotate your phone/tablet to <b>Landscape</b> for the best widescreen retro experience!</span>
-  <button onclick="requestLandscape()">Go Landscape</button>
+  <span>📱 Rotate your phone horizontally for widescreen view!</span>
+  <button onclick="toggleFullscreen()">FULLSCREEN ⛶</button>
 </div>
 
 <div id="hud">
-  <div class="stat-box" style="color: #ffcc00;">🪙 <span id="scoreText">0000</span></div>
-  <div class="stat-box" style="color: #ff3b4b;">❤️ <span id="livesText">3</span></div>
-  <div class="stat-box" style="color: #00f3ff;">🏆 <span id="highText">0000</span></div>
+  <div class="stat-box" style="color:#00f3ff">🌍 <span id="levelHud">LVL 1/100</span></div>
+  <div class="stat-box" style="color:#ff4757">❤️ <span id="lives">3</span></div>
+  <div class="stat-box" style="color:#ffcc00">🪙 <span id="coins">0</span></div>
+  <div class="stat-box" style="color:#00f5a0">🏁 <span id="progress">0</span>%</div>
 </div>
 
 <div id="game-frame">
-  <canvas id="gameCanvas" width="960" height="540"></canvas>
+  <canvas id="game" width="960" height="540"></canvas>
 
+  <!-- On-Screen Two-Thumb Mobile Controls -->
   <div id="touchControls">
-    <div class="control-cluster">
-      <div class="touch-btn" id="btnTouchLeft">◀<span>LEFT</span></div>
-      <div class="touch-btn" id="btnTouchRight">▶<span>RIGHT</span></div>
+    <!-- Left Thumb: Slide-friendly D-Pad (Left and Right) -->
+    <div class="control-cluster" id="dpadCluster">
+      <div class="touch-btn" id="btnTouchLeft" title="Run Left">◀<span>LEFT</span></div>
+      <div class="touch-btn" id="btnTouchRight" title="Run Right">▶<span>RIGHT</span></div>
     </div>
+
+    <!-- Right Thumb: Jump & Restart -->
     <div class="control-cluster">
-      <div class="touch-btn jump" id="btnTouchJump">▲<span>JUMP</span></div>
+      <div class="touch-btn jump" id="btnTouchJump" title="Jump (or tap screen)">▲<span>JUMP</span></div>
     </div>
   </div>
 </div>
 
-<div id="controls-bar">
-  <button class="ctrl-btn" id="left">◀ Left</button>
-  <button class="ctrl-btn jump" id="jump">▲ Jump</button>
-  <button class="ctrl-btn" id="right">Right ▶</button>
+<div class="desktop-controls">
+  <button class="desktop-btn" id="left">◀ LEFT</button>
+  <button class="desktop-btn" id="jump" style="background:linear-gradient(180deg,#00f3ff,#0077ff);box-shadow:0 4px 15px rgba(0,243,255,0.4)">▲ JUMP</button>
+  <button class="desktop-btn" id="right">RIGHT ▶</button>
+  <button class="desktop-btn" id="btnDesktopRestart" style="background:linear-gradient(180deg,#ff4757,#c0392b);color:#fff;" onclick="restart()">🔄 RESTART</button>
 </div>
 
+<div id="message">Use <kbd>A</kbd>/<kbd>D</kbd> or <kbd>ARROWS</kbd> to Run, <kbd>SPACE</kbd> to Jump! Stomp enemies and reach the castle flag! Press <kbd>R</kbd> to Restart or <kbd>L</kbd> for Levels.</div>
+
+<!-- Level Select Modal -->
+<div id="levelModal" onclick="if(event.target===this)closeLevelModal()">
+  <div class="level-modal-card">
+    <div class="level-modal-head">
+      <h2>🗺️ SELECT LEVEL (1–100)</h2>
+      <button class="btn-header danger" onclick="closeLevelModal()">✕ CLOSE</button>
+    </div>
+    <div class="level-modal-stats" id="levelModalStats"></div>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+</div>
+
+<footer>ARNAW STUDIOS • V2 ENGINE ENHANCEMENT</footer>
+
 <script>
-const canvas = document.getElementById("gameCanvas");
+"use strict";
+
+const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
-const W = canvas.width;
-const H = canvas.height;
-
-// Landscape Hint Check
-function checkOrientation() {
-  const hint = document.getElementById("landscapeHint");
-  const isPortrait = window.matchMedia("(orientation: portrait)").matches;
-  const isMobile = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
-  if (hint) hint.style.display = (isPortrait && isMobile) ? "flex" : "none";
-}
-window.addEventListener("resize", checkOrientation);
-window.addEventListener("orientationchange", checkOrientation);
-checkOrientation();
-
-function requestLandscape() {
-  if (document.documentElement.requestFullscreen) {
-    document.documentElement.requestFullscreen().then(() => {
-      if (screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock("landscape").catch(() => {});
-      }
-    }).catch(() => {});
-  }
-}
-
-function toggleFullscreen() {
-  const elem = document.getElementById("game-frame") || document.documentElement;
-  if (!document.fullscreenElement) {
-    if (elem.requestFullscreen) elem.requestFullscreen();
-    else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
-  } else {
-    if (document.exitFullscreen) document.exitFullscreen();
-  }
-}
-
-// Audio Synth
-const AudioContext = window.AudioContext || window.webkitAudioContext;
-let audioCtx = null;
-function playSound(type) {
-  try {
-    if (!audioCtx) audioCtx = new AudioContext();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    const now = audioCtx.currentTime;
-
-    if (type === "jump") {
-      osc.type = "square";
-      osc.frequency.setValueAtTime(150, now);
-      osc.frequency.exponentialRampToValueAtTime(600, now + 0.15);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
-      osc.start(now);
-      osc.stop(now + 0.15);
-    } else if (type === "coin") {
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(987.77, now);
-      osc.frequency.setValueAtTime(1318.51, now + 0.08);
-      gain.gain.setValueAtTime(0.25, now);
-      gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
-      osc.start(now);
-      osc.stop(now + 0.3);
-    } else if (type === "stomp") {
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(250, now);
-      osc.frequency.linearRampToValueAtTime(60, now + 0.12);
-      gain.gain.setValueAtTime(0.3, now);
-      gain.gain.linearRampToValueAtTime(0.01, now + 0.12);
-      osc.start(now);
-      osc.stop(now + 0.12);
-    } else if (type === "hit") {
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(120, now);
-      osc.frequency.linearRampToValueAtTime(30, now + 0.25);
-      gain.gain.setValueAtTime(0.35, now);
-      gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
-      osc.start(now);
-      osc.stop(now + 0.25);
-    }
-  } catch (e) {}
-}
-
-// Game State
-let keys = {};
-let score = 0;
-let lives = 3;
-let highScore = localStorage.getItem("mario_high") || 0;
-document.getElementById("highText").innerText = highScore.toString().padStart(4, "0");
-
-let gameOver = false;
-let won = false;
+const W = canvas.width, H = canvas.height;
+const keys = {};
+let camera = 0, coinCount = 0, lives = 3;
+let gameOver = false, won = false;
 let frame = 0;
-let camera = 0;
-const LEVEL_LENGTH = 3600;
+let particles = [];
+let popupTexts = [];
 
-// Mario Player Object
-const mario = {
-  x: 80,
-  y: 350,
-  w: 32,
-  h: 48,
-  vx: 0,
-  vy: 0,
-  speed: 5.2,
-  jumpPower: -13.8,
-  grounded: false,
-  invincible: 0,
-  facing: "right",
-  animFrame: 0
+let currentLevelIndex = 0;
+let clearedLevels = {};
+try {
+  clearedLevels = JSON.parse(localStorage.getItem("mario_runner_cleared") || "{}");
+} catch (e) { clearedLevels = {}; }
+
+let worldWidth = 5200;
+let flagX = 5070;
+const gravity = 0.62;
+
+// Fullscreen & Horizontal Landscape helper
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    const docEl = document.documentElement;
+    if (docEl.requestFullscreen) {
+      docEl.requestFullscreen().catch(() => {});
+    } else if (docEl.webkitRequestFullscreen) {
+      docEl.webkitRequestFullscreen();
+    }
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock("landscape").catch(() => {});
+    }
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    }
+  }
+}
+
+// 8-Bit Web Audio Sound Synthesizer
+const SFX = {
+  ctx: null,
+  init() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  },
+  tone(freq, type, duration, vol=0.1, slide=0) {
+    try {
+      this.init();
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      if (slide !== 0) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq + slide), this.ctx.currentTime + duration);
+      }
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + duration);
+    } catch(e) {}
+  },
+  jump() { this.tone(280, "square", 0.16, 0.09, 350); },
+  coin() {
+    this.tone(987, "sine", 0.08, 0.12);
+    setTimeout(() => this.tone(1318, "sine", 0.22, 0.12), 70);
+  },
+  stomp() { this.tone(140, "triangle", 0.18, 0.25, -60); },
+  hurt() { this.tone(180, "sawtooth", 0.35, 0.2, -100); },
+  win() {
+    [523, 659, 784, 1046].forEach((f, i) => {
+      setTimeout(() => this.tone(f, "triangle", 0.25, 0.15), i * 140);
+    });
+  }
 };
 
-// World Data
+const player = {
+  x: 70, y: 300, w: 32, h: 42,
+  vx: 0, vy: 0, speed: 4.6,
+  facing: 1,
+  grounded: false, invincible: 0,
+  runTimer: 0
+};
+
+const LEVELS = [
+  {
+    name: "Sunny Hills",
+    subtitle: "Classic daytime run — warm up your jumps!",
+    worldWidth: 5200,
+    flagX: 5070,
+    playerSpeed: 4.6,
+    theme: {
+      sky: ["#38aefc", "#a6e3e9", "#f3f9fb"],
+      celestial: "sun",
+      mountain: "#86c7b3",
+      hill: "#55af6e",
+      tree: "#2d6a4f",
+      brick: "#8a4f29",
+      mortar: "#6d3b1b",
+      top: "#38b000",
+      topTrim: "#208b00",
+      enemyBody: "#8a451a",
+      lava: false,
+      stars: false
+    },
+    platforms: [
+      {x:0,y:470,w:700,h:100},
+      {x:780,y:470,w:530,h:100},
+      {x:1400,y:470,w:620,h:100},
+      {x:2110,y:470,w:480,h:100},
+      {x:2670,y:470,w:680,h:100},
+      {x:3430,y:470,w:650,h:100},
+      {x:4160,y:470,w:1040,h:100},
+
+      {x:220,y:365,w:130,h:26},
+      {x:440,y:300,w:120,h:26},
+      {x:650,y:380,w:90,h:26},
+      {x:900,y:350,w:130,h:26},
+      {x:1110,y:285,w:110,h:26},
+      {x:1510,y:350,w:150,h:26},
+      {x:1730,y:290,w:120,h:26},
+      {x:1920,y:365,w:90,h:26},
+      {x:2200,y:330,w:140,h:26},
+      {x:2440,y:265,w:120,h:26},
+      {x:2780,y:355,w:130,h:26},
+      {x:3000,y:290,w:140,h:26},
+      {x:3260,y:355,w:100,h:26},
+      {x:3510,y:325,w:150,h:26},
+      {x:3760,y:255,w:130,h:26},
+      {x:4050,y:350,w:110,h:26},
+      {x:4350,y:335,w:150,h:26},
+      {x:4630,y:275,w:150,h:26}
+    ],
+    enemySpawns: [
+      {x:520,y:438,vx:1.1,range:75},
+      {x:960,y:438,vx:1.1,range:75},
+      {x:1190,y:438,vx:1.1,range:75},
+      {x:1580,y:438,vx:1.1,range:75},
+      {x:1830,y:438,vx:1.1,range:75},
+      {x:2290,y:438,vx:1.1,range:75},
+      {x:2850,y:438,vx:1.1,range:75},
+      {x:3100,y:438,vx:1.1,range:75},
+      {x:3570,y:438,vx:1.1,range:75},
+      {x:3820,y:438,vx:1.1,range:75},
+      {x:4400,y:438,vx:1.1,range:75},
+      {x:4700,y:438,vx:1.1,range:75}
+    ]
+  },
+  {
+    name: "Sunset Canyon",
+    subtitle: "Wider gaps & canyon ledges at dusk",
+    worldWidth: 5600,
+    flagX: 5450,
+    playerSpeed: 4.8,
+    theme: {
+      sky: ["#ff5e62", "#ff9966", "#ffd89b"],
+      celestial: "sunset",
+      mountain: "#b35444",
+      hill: "#8c3d35",
+      tree: "#592622",
+      brick: "#9e472a",
+      mortar: "#6e2c16",
+      top: "#e67e22",
+      topTrim: "#c0392b",
+      enemyBody: "#702818",
+      lava: false,
+      stars: false
+    },
+    platforms: [
+      {x:0,y:470,w:560,h:100},
+      {x:660,y:470,w:420,h:100},
+      {x:1190,y:470,w:450,h:100},
+      {x:1760,y:470,w:380,h:100},
+      {x:2260,y:470,w:520,h:100},
+      {x:2900,y:470,w:430,h:100},
+      {x:3450,y:470,w:540,h:100},
+      {x:4120,y:470,w:460,h:100},
+      {x:4700,y:470,w:900,h:100},
+
+      {x:250,y:365,w:120,h:26},
+      {x:460,y:285,w:110,h:26},
+      {x:750,y:355,w:140,h:26},
+      {x:980,y:275,w:130,h:26},
+      {x:1300,y:350,w:140,h:26},
+      {x:1520,y:270,w:120,h:26},
+      {x:1840,y:345,w:140,h:26},
+      {x:2080,y:285,w:110,h:26},
+      {x:2380,y:355,w:150,h:26},
+      {x:2620,y:270,w:140,h:26},
+      {x:2980,y:350,w:140,h:26},
+      {x:3220,y:275,w:130,h:26},
+      {x:3580,y:340,w:150,h:26},
+      {x:3830,y:265,w:130,h:26},
+      {x:4220,y:345,w:150,h:26},
+      {x:4470,y:275,w:130,h:26},
+      {x:4860,y:340,w:140,h:26},
+      {x:5080,y:270,w:140,h:26}
+    ],
+    enemySpawns: [
+      {x:400,y:438,vx:1.4,range:80},
+      {x:840,y:438,vx:1.4,range:90},
+      {x:1360,y:438,vx:1.5,range:90},
+      {x:1560,y:238,vx:1.0,range:40},
+      {x:1920,y:438,vx:1.4,range:80},
+      {x:2460,y:438,vx:1.5,range:110},
+      {x:2670,y:238,vx:1.0,range:45},
+      {x:3080,y:438,vx:1.5,range:90},
+      {x:3680,y:438,vx:1.6,range:110},
+      {x:4300,y:438,vx:1.6,range:100},
+      {x:4920,y:438,vx:1.6,range:110},
+      {x:5130,y:238,vx:1.0,range:45}
+    ]
+  },
+  {
+    name: "Starlight Night",
+    subtitle: "Midnight run under the glowing moon",
+    worldWidth: 5900,
+    flagX: 5750,
+    playerSpeed: 4.9,
+    theme: {
+      sky: ["#090d24", "#151d47", "#232e66"],
+      celestial: "moon",
+      mountain: "#1d2754",
+      hill: "#162044",
+      tree: "#0f1733",
+      brick: "#2c3e66",
+      mortar: "#1a2540",
+      top: "#00d2ff",
+      topTrim: "#0088cc",
+      enemyBody: "#5c338f",
+      lava: false,
+      stars: true
+    },
+    platforms: [
+      {x:0,y:470,w:480,h:100},
+      {x:600,y:470,w:360,h:100},
+      {x:1090,y:420,w:170,h:150},
+      {x:1380,y:470,w:440,h:100},
+      {x:1950,y:470,w:320,h:100},
+      {x:2400,y:390,w:150,h:180},
+      {x:2680,y:470,w:480,h:100},
+      {x:3290,y:470,w:350,h:100},
+      {x:3770,y:410,w:170,h:160},
+      {x:4070,y:470,w:460,h:100},
+      {x:4660,y:470,w:360,h:100},
+      {x:5150,y:470,w:750,h:100},
+
+      {x:210,y:365,w:110,h:26},
+      {x:420,y:285,w:110,h:26},
+      {x:680,y:350,w:130,h:26},
+      {x:910,y:270,w:120,h:26},
+      {x:1480,y:350,w:140,h:26},
+      {x:1720,y:265,w:120,h:26},
+      {x:2030,y:335,w:120,h:26},
+      {x:2230,y:255,w:110,h:26},
+      {x:2760,y:355,w:140,h:26},
+      {x:2990,y:275,w:130,h:26},
+      {x:3360,y:345,w:130,h:26},
+      {x:3570,y:260,w:120,h:26},
+      {x:4160,y:345,w:140,h:26},
+      {x:4390,y:265,w:130,h:26},
+      {x:4740,y:345,w:130,h:26},
+      {x:4960,y:270,w:120,h:26},
+      {x:5320,y:335,w:140,h:26}
+    ],
+    enemySpawns: [
+      {x:320,y:438,vx:1.6,range:80},
+      {x:750,y:438,vx:1.7,range:85},
+      {x:1160,y:388,vx:1.2,range:50},
+      {x:1560,y:438,vx:1.8,range:110},
+      {x:2080,y:438,vx:1.7,range:80},
+      {x:2460,y:358,vx:1.2,range:45},
+      {x:2880,y:438,vx:1.8,range:110},
+      {x:3040,y:243,vx:1.1,range:40},
+      {x:3430,y:438,vx:1.8,range:80},
+      {x:3840,y:378,vx:1.3,range:50},
+      {x:4260,y:438,vx:1.9,range:110},
+      {x:4800,y:438,vx:1.9,range:90},
+      {x:5380,y:438,vx:1.8,range:120}
+    ]
+  },
+  {
+    name: "Lava Cavern",
+    subtitle: "Molten pits & obsidian bricks — watch your step!",
+    worldWidth: 6200,
+    flagX: 6050,
+    playerSpeed: 5.0,
+    theme: {
+      sky: ["#1a0608", "#3b0d11", "#6b1815"],
+      celestial: "none",
+      mountain: "#4a1212",
+      hill: "#360b0b",
+      tree: "#240606",
+      brick: "#382b33",
+      mortar: "#1f161b",
+      top: "#ff4500",
+      topTrim: "#b32400",
+      enemyBody: "#b8251e",
+      lava: true,
+      stars: false
+    },
+    platforms: [
+      {x:0,y:470,w:420,h:100},
+      {x:540,y:470,w:320,h:100},
+      {x:980,y:420,w:150,h:150},
+      {x:1260,y:360,w:140,h:210},
+      {x:1530,y:470,w:380,h:100},
+      {x:2040,y:470,w:300,h:100},
+      {x:2470,y:400,w:140,h:170},
+      {x:2740,y:470,w:420,h:100},
+      {x:3290,y:470,w:320,h:100},
+      {x:3740,y:410,w:140,h:160},
+      {x:4010,y:345,w:140,h:225},
+      {x:4280,y:470,w:440,h:100},
+      {x:4850,y:470,w:340,h:100},
+      {x:5320,y:470,w:880,h:100},
+
+      {x:190,y:365,w:110,h:26},
+      {x:380,y:285,w:110,h:26},
+      {x:630,y:350,w:120,h:26},
+      {x:830,y:265,w:110,h:26},
+      {x:1610,y:355,w:130,h:26},
+      {x:1830,y:270,w:120,h:26},
+      {x:2120,y:340,w:120,h:26},
+      {x:2310,y:255,w:110,h:26},
+      {x:2830,y:350,w:140,h:26},
+      {x:3050,y:265,w:120,h:26},
+      {x:3360,y:345,w:130,h:26},
+      {x:3560,y:260,w:120,h:26},
+      {x:4360,y:350,w:140,h:26},
+      {x:4590,y:265,w:130,h:26},
+      {x:4930,y:340,w:130,h:26},
+      {x:5130,y:260,w:120,h:26},
+      {x:5500,y:335,w:150,h:26}
+    ],
+    enemySpawns: [
+      {x:280,y:438,vx:1.8,range:70},
+      {x:680,y:438,vx:1.9,range:80},
+      {x:1040,y:388,vx:1.3,range:40},
+      {x:1310,y:328,vx:1.3,range:38},
+      {x:1680,y:438,vx:2.0,range:95},
+      {x:2160,y:438,vx:1.9,range:75},
+      {x:2520,y:368,vx:1.3,range:38},
+      {x:2920,y:438,vx:2.0,range:100},
+      {x:3420,y:438,vx:2.0,range:80},
+      {x:4060,y:313,vx:1.3,range:40},
+      {x:4460,y:438,vx:2.1,range:110},
+      {x:4990,y:438,vx:2.1,range:85},
+      {x:5560,y:438,vx:2.1,range:140}
+    ]
+  },
+  {
+    name: "Sky Kingdom",
+    subtitle: "Final challenge high above the clouds!",
+    worldWidth: 6500,
+    flagX: 6350,
+    playerSpeed: 5.1,
+    theme: {
+      sky: ["#2b5876", "#4e4376", "#ffd89b"],
+      celestial: "sun",
+      mountain: "#7f7fd5",
+      hill: "#91eae4",
+      tree: "#65c7f7",
+      brick: "#e0e7ff",
+      mortar: "#b4c5f0",
+      top: "#ffcc00",
+      topTrim: "#e69900",
+      enemyBody: "#d93870",
+      lava: false,
+      stars: true
+    },
+    platforms: [
+      {x:0,y:470,w:380,h:100},
+      {x:490,y:410,w:150,h:28},
+      {x:750,y:340,w:150,h:28},
+      {x:1010,y:270,w:150,h:28},
+      {x:1270,y:350,w:160,h:28},
+      {x:1540,y:470,w:340,h:100},
+      {x:1990,y:390,w:150,h:28},
+      {x:2250,y:310,w:150,h:28},
+      {x:2510,y:240,w:160,h:28},
+      {x:2780,y:330,w:150,h:28},
+      {x:3040,y:470,w:380,h:100},
+      {x:3530,y:390,w:150,h:28},
+      {x:3790,y:310,w:150,h:28},
+      {x:4050,y:410,w:150,h:28},
+      {x:4310,y:330,w:150,h:28},
+      {x:4570,y:250,w:160,h:28},
+      {x:4840,y:350,w:160,h:28},
+      {x:5110,y:470,w:360,h:100},
+      {x:5580,y:390,w:150,h:28},
+      {x:5840,y:470,w:660,h:100}
+    ],
+    enemySpawns: [
+      {x:230,y:438,vx:1.9,range:70},
+      {x:550,y:378,vx:1.3,range:45},
+      {x:1070,y:238,vx:1.3,range:45},
+      {x:1680,y:438,vx:2.1,range:90},
+      {x:2310,y:278,vx:1.4,range:45},
+      {x:2570,y:208,vx:1.4,range:50},
+      {x:3200,y:438,vx:2.2,range:100},
+      {x:3850,y:278,vx:1.4,range:45},
+      {x:4630,y:218,vx:1.4,range:50},
+      {x:5260,y:438,vx:2.2,range:100},
+      {x:5640,y:358,vx:1.4,range:45},
+      {x:6020,y:438,vx:2.2,range:110}
+    ]
+  }
+];
+
+// Deterministic PRNG & 10-Biome Generator for Levels 6 to 100
+(function generateRemainingLevels() {
+  const BIOMES = [
+    {
+      name: "Sunny Hills",
+      theme: { sky: ["#38aefc", "#a6e3e9", "#f3f9fb"], celestial: "sun", mountain: "#86c7b3", hill: "#55af6e", tree: "#2d6a4f", brick: "#8a4f29", mortar: "#6d3b1b", top: "#38b000", topTrim: "#208b00", enemyBody: "#8a451a", lava: false, stars: false }
+    },
+    {
+      name: "Sunset Canyon",
+      theme: { sky: ["#ff5e62", "#ff9966", "#ffd89b"], celestial: "sunset", mountain: "#b35444", hill: "#8c3d35", tree: "#592622", brick: "#9e472a", mortar: "#6e2c16", top: "#e67e22", topTrim: "#c0392b", enemyBody: "#702818", lava: false, stars: false }
+    },
+    {
+      name: "Starlight Night",
+      theme: { sky: ["#090d24", "#151d47", "#232e66"], celestial: "moon", mountain: "#1d2754", hill: "#162044", tree: "#0f1733", brick: "#2c3e66", mortar: "#1a2540", top: "#00d2ff", topTrim: "#0088cc", enemyBody: "#5c338f", lava: false, stars: true }
+    },
+    {
+      name: "Lava Cavern",
+      theme: { sky: ["#1a0608", "#3b0d11", "#6b1815"], celestial: "none", mountain: "#4a1212", hill: "#360b0b", tree: "#240606", brick: "#382b33", mortar: "#1f161b", top: "#ff4500", topTrim: "#b32400", enemyBody: "#b8251e", lava: true, stars: false }
+    },
+    {
+      name: "Sky Kingdom",
+      theme: { sky: ["#2b5876", "#4e4376", "#ffd89b"], celestial: "sun", mountain: "#7f7fd5", hill: "#91eae4", tree: "#65c7f7", brick: "#e0e7ff", mortar: "#b4c5f0", top: "#ffcc00", topTrim: "#e69900", enemyBody: "#d93870", lava: false, stars: true }
+    },
+    {
+      name: "Emerald Jungle",
+      theme: { sky: ["#134e5e", "#71b280", "#d4fc79"], celestial: "sun", mountain: "#2d6a4f", hill: "#1b4332", tree: "#081c15", brick: "#5c4033", mortar: "#3d281e", top: "#2ec4b6", topTrim: "#1a759f", enemyBody: "#9b2226", lava: false, stars: false }
+    },
+    {
+      name: "Frostbite Peaks",
+      theme: { sky: ["#1c3f60", "#6dd5fa", "#ffffff"], celestial: "moon", mountain: "#89c2d9", hill: "#61a5c2", tree: "#468faf", brick: "#caf0f8", mortar: "#90e0ef", top: "#00b4d8", topTrim: "#0077b6", enemyBody: "#3a0ca3", lava: false, stars: true }
+    },
+    {
+      name: "Neon Cyber",
+      theme: { sky: ["#09051a", "#1f0c3d", "#3c1361"], celestial: "moon", mountain: "#240046", hill: "#3c096c", tree: "#5a189a", brick: "#10002b", mortar: "#7b2cbf", top: "#00f5d4", topTrim: "#00bbf9", enemyBody: "#ff006e", lava: false, stars: true }
+    },
+    {
+      name: "Golden Desert",
+      theme: { sky: ["#ff8008", "#ffc837", "#fff3b0"], celestial: "sun", mountain: "#d4a373", hill: "#bc6c25", tree: "#606c38", brick: "#e09f3e", mortar: "#9e2a2b", top: "#ffbe0b", topTrim: "#fb5607", enemyBody: "#6f1d1b", lava: false, stars: false }
+    },
+    {
+      name: "Shadow Fortress",
+      theme: { sky: ["#050505", "#1c1c2e", "#2b193d"], celestial: "none", mountain: "#161625", hill: "#10101a", tree: "#08080f", brick: "#2b2d42", mortar: "#141521", top: "#ff2a54", topTrim: "#a4133c", enemyBody: "#ff4d6d", lava: true, stars: true }
+    }
+  ];
+
+  function mulberry32(seed) {
+    return function() {
+      let t = seed += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  for (let n = 6; n <= 100; n++) {
+    const rand = mulberry32(n * 7919 + 42);
+    const difficulty = (n - 1) / 99; // 0.0 -> 1.0
+    const biome = BIOMES[(n - 1) % BIOMES.length];
+    const stageNum = Math.ceil(n / 10);
+    const isBossStage = n % 10 === 0;
+
+    const wWidth = Math.round(5400 + difficulty * 2800);
+    const fX = wWidth - 150;
+    const pSpeed = Number((4.7 + difficulty * 0.85).toFixed(2));
+    const baseEnemySpeed = Number((1.35 + difficulty * 1.25).toFixed(2));
+
+    const plats = [{ x: 0, y: 470, w: 450, h: 100 }];
+    const spawns = [];
+
+    let curX = 450;
+    let prevY = 470;
+
+    while (curX < fX - 650) {
+      const gap = Math.round(80 + rand() * (55 + difficulty * 30)); // 80..165px (safe jump)
+      curX += gap;
+
+      const useFloating = rand() < (0.3 + difficulty * 0.35);
+      if (useFloating) {
+        const platW = Math.round(130 + rand() * 80);
+        let platY = Math.round(prevY - 75 + rand() * 130);
+        platY = Math.max(245, Math.min(440, platY));
+        plats.push({ x: curX, y: platY, w: platW, h: 28 });
+
+        // Enemy on floating platform occasionally
+        if (platW >= 150 && rand() < 0.45 + difficulty * 0.25) {
+          const range = Math.floor((platW - 56) / 2);
+          spawns.push({
+            x: curX + Math.floor(platW / 2) - 16,
+            y: platY - 32,
+            vx: Number((baseEnemySpeed * 0.78).toFixed(2)),
+            range: Math.max(18, range)
+          });
+        }
+
+        prevY = platY;
+        curX += platW;
+      } else {
+        const segW = Math.round(280 + rand() * 300);
+        const segY = 470;
+        plats.push({ x: curX, y: segY, w: segW, h: 100 });
+
+        // Enemy on ground segment
+        if (rand() < 0.65 + difficulty * 0.25) {
+          const range = Math.min(110, Math.floor((segW - 80) / 2));
+          spawns.push({
+            x: curX + Math.floor(segW / 2) - 16,
+            y: segY - 32,
+            vx: baseEnemySpeed,
+            range: Math.max(25, range)
+          });
+        }
+
+        // Optional overhead bonus platform above ground
+        if (segW >= 320 && rand() < 0.7) {
+          const bonusW = Math.round(110 + rand() * 50);
+          const bonusX = curX + Math.round((segW - bonusW) / 2);
+          const bonusY = Math.round(270 + rand() * 90);
+          plats.push({ x: bonusX, y: bonusY, w: bonusW, h: 26 });
+        }
+
+        prevY = segY;
+        curX += segW;
+      }
+    }
+
+    // Final stretch to castle flag
+    const finalGap = Math.min(130, Math.max(75, Math.round(90 + rand() * 35)));
+    const finalStart = curX + finalGap;
+    plats.push({ x: finalStart, y: 470, w: wWidth - finalStart, h: 100 });
+    if (fX - finalStart > 260) {
+      spawns.push({
+        x: finalStart + 110,
+        y: 438,
+        vx: baseEnemySpeed,
+        range: 55
+      });
+    }
+
+    LEVELS.push({
+      name: isBossStage ? `${biome.name} Finale` : `${biome.name} ${stageNum}`,
+      subtitle: isBossStage ? `Milestone Stage ${n} — high speed challenge!` : `Stage ${n} of 100`,
+      worldWidth: wWidth,
+      flagX: fX,
+      playerSpeed: pSpeed,
+      theme: biome.theme,
+      platforms: plats,
+      enemySpawns: spawns
+    });
+  }
+})();
+
 let platforms = [];
 let coins = [];
 let enemies = [];
-let particles = [];
-let popupTexts = [];
-const flagX = LEVEL_LENGTH - 160;
 
-function buildLevel() {
-  platforms = [];
-  coins = [];
-  enemies = [];
+function buildCoinsForLevel(lvl) {
+  const list = [];
+  for (let x = 220; x < lvl.flagX - 100; x += 155) {
+    const elevated = lvl.platforms.find(p => x > p.x + 12 && x < p.x + p.w - 12 && p.y < 445);
+    const ground = lvl.platforms.find(p => x > p.x + 12 && x < p.x + p.w - 12 && p.y >= 445);
+    const target = elevated || ground;
+    if (target) {
+      list.push({ x, y: target.y - 42, got: false, spin: Math.random() * Math.PI });
+    }
+  }
+  return list;
+}
+
+function loadLevel(idx, keepCoins = false) {
+  currentLevelIndex = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const lvl = LEVELS[currentLevelIndex];
+
+  worldWidth = lvl.worldWidth;
+  flagX = lvl.flagX;
+  player.speed = lvl.playerSpeed;
+  platforms = lvl.platforms.map(p => ({ ...p }));
+  coins = buildCoinsForLevel(lvl);
+  enemies = lvl.enemySpawns.map(e => ({
+    x: e.x, y: e.y, w: 32, h: 32,
+    vx: e.vx, alive: true, squishTimer: 0,
+    min: e.x - e.range, max: e.x + e.range,
+    startX: e.x, startVx: e.vx
+  }));
+
+  player.x = 70;
+  player.y = 300;
+  player.vx = 0;
+  player.vy = 0;
+  player.facing = 1;
+  player.invincible = 0;
+  camera = 0;
+  if (!keepCoins) coinCount = 0;
+  lives = 3;
+  gameOver = false;
+  won = false;
+  frame = 0;
   particles = [];
   popupTexts = [];
 
-  // Ground platforms with gaps
-  platforms.push({ x: 0, y: 470, w: 900, h: 70, type: "ground" });
-  platforms.push({ x: 990, y: 470, w: 650, h: 70, type: "ground" });
-  platforms.push({ x: 1720, y: 470, w: 800, h: 70, type: "ground" });
-  platforms.push({ x: 2600, y: 470, w: 1000, h: 70, type: "ground" });
+  document.getElementById("game-frame").style.background = lvl.theme.sky[0];
+  document.getElementById("levelHud").textContent = `LVL ${currentLevelIndex + 1}/${LEVELS.length}`;
+  document.getElementById("message").textContent =
+    `🌍 Level ${currentLevelIndex + 1}: ${lvl.name} — ${lvl.subtitle} Press R to Restart or L for Levels.`;
+}
 
-  // Floating Brick & Mystery Blocks
-  const blocks = [
-    { x: 280, y: 350, type: "brick" },
-    { x: 320, y: 350, type: "mystery", hasCoin: true },
-    { x: 360, y: 350, type: "brick" },
-    { x: 400, y: 350, type: "mystery", hasCoin: true },
-    { x: 440, y: 350, type: "brick" },
-
-    { x: 580, y: 260, type: "mystery", hasCoin: true },
-    { x: 620, y: 260, type: "brick" },
-
-    { x: 1100, y: 350, type: "mystery", hasCoin: true },
-    { x: 1140, y: 350, type: "brick" },
-    { x: 1180, y: 350, type: "mystery", hasCoin: true },
-    { x: 1260, y: 240, type: "brick" },
-    { x: 1300, y: 240, type: "mystery", hasCoin: true },
-
-    { x: 1850, y: 340, type: "brick" },
-    { x: 1890, y: 340, type: "brick" },
-    { x: 2000, y: 240, type: "mystery", hasCoin: true },
-    { x: 2040, y: 240, type: "mystery", hasCoin: true },
-    { x: 2080, y: 240, type: "brick" },
-
-    // Staircase before the flagpole
-    { x: 2950, y: 430, type: "brick" },
-    { x: 2990, y: 430, type: "brick" },
-    { x: 2990, y: 390, type: "brick" },
-    { x: 3030, y: 430, type: "brick" },
-    { x: 3030, y: 390, type: "brick" },
-    { x: 3030, y: 350, type: "brick" },
-    { x: 3070, y: 430, type: "brick" },
-    { x: 3070, y: 390, type: "brick" },
-    { x: 3070, y: 350, type: "brick" },
-    { x: 3070, y: 310, type: "brick" }
-  ];
-
-  for (const b of blocks) {
-    platforms.push({ x: b.x, y: b.y, w: 40, h: 40, type: b.type, hasCoin: b.hasCoin, hit: false });
+function nextLevel() {
+  if (currentLevelIndex + 1 < LEVELS.length) {
+    loadLevel(currentLevelIndex + 1, true);
+  } else {
+    loadLevel(0, false);
   }
+}
 
-  // Warp Pipes
-  const pipes = [
-    { x: 500, h: 70 },
-    { x: 780, h: 100 },
-    { x: 1450, h: 80 },
-    { x: 2280, h: 110 }
-  ];
-  for (const p of pipes) {
-    platforms.push({ x: p.x, y: 470 - p.h, w: 56, h: p.h, type: "pipe" });
-  }
+function openLevelModal() {
+  const grid = document.getElementById("levelGrid");
+  const clearedCount = Object.keys(clearedLevels).filter(k => clearedLevels[k]).length;
+  document.getElementById("levelModalStats").textContent =
+    `Cleared: ${clearedCount} / ${LEVELS.length} levels • Click any level to jump right in!`;
 
-  // Floating Coins
-  const coinPos = [
-    [320, 290], [400, 290], [580, 200], [700, 420], [730, 420],
-    [1140, 290], [1300, 180], [1600, 420], [1640, 420],
-    [2020, 180], [2060, 180], [2400, 420], [2440, 420], [2480, 420]
-  ];
-  for (const pos of coinPos) {
-    coins.push({ x: pos[0], y: pos[1], w: 22, h: 26, spin: Math.random() * 6, got: false });
-  }
+  grid.innerHTML = LEVELS.map((lvl, idx) => {
+    const isCleared = !!clearedLevels[idx];
+    const isCurrent = idx === currentLevelIndex;
+    return `
+      <button class="level-item ${isCurrent ? "active" : ""} ${isCleared ? "cleared" : ""}" onclick="selectLevel(${idx})" title="${lvl.name}">
+        <div class="level-item-title">${idx + 1}</div>
+        <div class="level-item-sub">${lvl.name}</div>
+        <span class="level-badge ${isCleared ? "cleared" : ""}">${isCleared ? "✓ CLEAR" : (isCurrent ? "ACTIVE" : "PLAY")}</span>
+      </button>
+    `;
+  }).join("");
+  document.getElementById("levelModal").classList.add("open");
+}
 
-  // Goombas
-  const enemyPos = [
-    420, 680, 850, 1220, 1380, 1780, 2120, 2360, 2750
-  ];
-  for (const x of enemyPos) {
-    enemies.push({
-      x: x,
-      y: 430,
-      w: 34,
-      h: 36,
-      vx: -1.2,
-      alive: true,
-      squishTimer: 0
+function closeLevelModal() {
+  document.getElementById("levelModal").classList.remove("open");
+}
+
+function selectLevel(idx) {
+  closeLevelModal();
+  loadLevel(idx, false);
+}
+
+function resetPlayer() {
+  player.x = Math.max(50, camera + 50);
+  player.y = 220;
+  player.vx = 0;
+  player.vy = 0;
+  player.invincible = 90;
+}
+
+function restart() {
+  loadLevel(currentLevelIndex, false);
+}
+
+function overlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x &&
+         a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function spawnDust(x, y, count = 3) {
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 2,
+      vy: -Math.random() * 1.5,
+      size: Math.random() * 4 + 2,
+      color: "rgba(255, 255, 255, 0.65)",
+      life: 20
     });
   }
 }
 
-function restart() {
-  score = 0;
-  lives = 3;
-  gameOver = false;
-  won = false;
-  camera = 0;
-  mario.x = 80;
-  mario.y = 350;
-  mario.vx = 0;
-  mario.vy = 0;
-  mario.grounded = false;
-  mario.invincible = 0;
-  updateHUD();
-  buildLevel();
-}
-
-function updateHUD() {
-  document.getElementById("scoreText").innerText = score.toString().padStart(4, "0");
-  document.getElementById("livesText").innerText = lives;
-  if (score > highScore) {
-    highScore = score;
-    localStorage.setItem("mario_high", highScore);
-    document.getElementById("highText").innerText = highScore.toString().padStart(4, "0");
-  }
-}
-
-buildLevel();
-
-// Core Physics & Update
 function update() {
   if (gameOver || won) return;
   frame++;
 
-  // Input Handling
-  const goLeft = keys["ArrowLeft"] || keys["a"] || keys["A"] || keys["btnLeft"];
-  const goRight = keys["ArrowRight"] || keys["d"] || keys["D"] || keys["btnRight"];
-  const doJump = keys["ArrowUp"] || keys["w"] || keys["W"] || keys[" "] || keys["jump"];
+  // Controls & Run Direction
+  player.vx = 0;
+  const left = keys.ArrowLeft || keys.a || keys.A || keys.btnLeft;
+  const right = keys.ArrowRight || keys.d || keys.D || keys.btnRight;
+  const jump = keys.ArrowUp || keys[" "] || keys.w || keys.W || keys.jump;
 
-  if (goLeft) {
-    mario.vx = -mario.speed;
-    mario.facing = "left";
-  } else if (goRight) {
-    mario.vx = mario.speed;
-    mario.facing = "right";
-  } else {
-    mario.vx *= 0.78;
-    if (Math.abs(mario.vx) < 0.1) mario.vx = 0;
+  if (left) {
+    player.vx = -player.speed;
+    player.facing = -1;
+    player.runTimer += 0.22;
+    if (player.grounded && frame % 6 === 0) spawnDust(player.x + player.w / 2, player.y + player.h);
+  }
+  if (right) {
+    player.vx = player.speed;
+    player.facing = 1;
+    player.runTimer += 0.22;
+    if (player.grounded && frame % 6 === 0) spawnDust(player.x + player.w / 2, player.y + player.h);
+  }
+  if (!left && !right) {
+    player.runTimer = 0;
   }
 
-  if (doJump && mario.grounded) {
-    mario.vy = mario.jumpPower;
-    mario.grounded = false;
-    playSound("jump");
+  // Jump Action
+  if (jump && player.grounded) {
+    player.vy = -13.8;
+    player.grounded = false;
+    SFX.jump();
+    spawnDust(player.x + player.w / 2, player.y + player.h, 6);
   }
 
-  // Gravity
-  mario.vy += 0.65;
-  if (mario.vy > 13) mario.vy = 13;
+  player.vy = Math.min(player.vy + gravity, 15);
 
-  // Move X
-  mario.x += mario.vx;
-  if (mario.x < 0) mario.x = 0;
-
-  // Horizontal Collision
+  // Horizontal Movement with Wall Collision
+  player.x += player.vx;
   for (const p of platforms) {
-    if (checkOverlap(mario, p)) {
-      if (mario.vx > 0) mario.x = p.x - mario.w;
-      else if (mario.vx < 0) mario.x = p.x + p.w;
+    if (overlap(player, p)) {
+      if (player.vx > 0) player.x = p.x - player.w;
+      else if (player.vx < 0) player.x = p.x + p.w;
     }
   }
+  player.x = Math.max(0, Math.min(worldWidth - player.w, player.x));
 
-  // Move Y
-  mario.y += mario.vy;
-  mario.grounded = false;
+  // Vertical Movement & Platform Landing
+  const prevY = player.y;
+  player.y += player.vy;
+  const wasGrounded = player.grounded;
+  player.grounded = false;
 
-  // Vertical Collision
   for (const p of platforms) {
-    if (checkOverlap(mario, p)) {
-      if (mario.vy > 0) {
-        // Landing
-        mario.y = p.y - mario.h;
-        mario.vy = 0;
-        mario.grounded = true;
-      } else if (mario.vy < 0) {
-        // Hitting block from below
-        mario.y = p.y + p.h;
-        mario.vy = 0;
-        hitBlock(p);
+    if (overlap(player, p)) {
+      if (player.vy >= 0 && prevY + player.h <= p.y + 16) {
+        player.y = p.y - player.h;
+        player.vy = 0;
+        player.grounded = true;
+        if (!wasGrounded) spawnDust(player.x + player.w / 2, player.y + player.h, 4);
+      } else if (player.vy < 0) {
+        player.y = p.y + p.h;
+        player.vy = 0;
       }
     }
   }
 
-  // Fall into gap
-  if (mario.y > H + 60) {
-    loseLife();
-  }
+  // Pit Fall
+  if (player.y > H + 80) hurt();
 
-  // Camera Follow
-  const targetCam = mario.x - W * 0.35;
-  if (targetCam > camera) camera = targetCam;
-  if (camera < 0) camera = 0;
-  if (camera > LEVEL_LENGTH - W) camera = LEVEL_LENGTH - W;
-
-  // Coin Collisions
+  // Coins Check
   for (const c of coins) {
-    if (!c.got && checkOverlap(mario, c)) {
+    c.spin += 0.08;
+    if (!c.got && overlap(player, { x: c.x, y: c.y, w: 22, h: 26 })) {
       c.got = true;
-      score += 100;
-      updateHUD();
-      playSound("coin");
-      addPopup("+100", c.x, c.y);
-      spawnSparkles(c.x + 10, c.y + 10, "#ffcc00");
+      coinCount++;
+      SFX.coin();
+      popupTexts.push({ x: c.x, y: c.y, text: "+1", life: 35 });
+      for (let i = 0; i < 8; i++) {
+        particles.push({
+          x: c.x + 10, y: c.y + 10,
+          vx: (Math.random() - 0.5) * 4,
+          vy: (Math.random() - 0.5) * 4,
+          size: Math.random() * 3 + 2,
+          color: "#ffe033",
+          life: 25
+        });
+      }
     }
-    c.spin += 0.1;
   }
 
-  // Enemy AI & Collisions
+  // Enemies Behavior
   for (const e of enemies) {
-    if (!e.alive) {
-      if (e.squishTimer > 0) e.squishTimer--;
+    if (e.squishTimer > 0) {
+      e.squishTimer--;
       continue;
     }
+    if (!e.alive) continue;
 
-    // Only activate enemies near camera
-    if (e.x > camera - 100 && e.x < camera + W + 100) {
-      e.x += e.vx;
+    e.x += e.vx;
+    if (e.x < e.min || e.x > e.max) e.vx *= -1;
 
-      // Platform bounds check
-      let onGround = false;
-      for (const p of platforms) {
-        if (e.x + e.w > p.x && e.x < p.x + p.w && Math.abs((e.y + e.h) - p.y) < 6) {
-          onGround = true;
-          break;
-        }
-      }
-      if (!onGround) e.vx *= -1;
-
-      // Collision with pipes & walls
-      for (const p of platforms) {
-        if (checkOverlap(e, p)) {
-          e.vx *= -1;
-          e.x += e.vx * 2;
-        }
-      }
-
-      // Collision with Mario
-      if (checkOverlap(mario, e)) {
-        // Jump stomp Goomba
-        if (mario.vy > 1 && mario.y + mario.h - mario.vy <= e.y + 14) {
-          e.alive = false;
-          e.squishTimer = 22;
-          mario.vy = -8.5;
-          score += 200;
-          updateHUD();
-          playSound("stomp");
-          addPopup("+200", e.x, e.y);
-          spawnSparkles(e.x + 17, e.y + 10, "#ff5500");
-        } else if (mario.invincible <= 0) {
-          loseLife();
-        }
+    if (overlap(player, e)) {
+      // Stomp from top
+      if (player.vy > 0 && player.y + player.h - e.y < 20) {
+        e.alive = false;
+        e.squishTimer = 25;
+        player.vy = -10.5;
+        SFX.stomp();
+        popupTexts.push({ x: e.x, y: e.y - 10, text: "STOMP!", life: 30 });
+      } else if (player.invincible <= 0) {
+        hurt();
       }
     }
   }
 
-  // Flagpole Win Condition
-  if (mario.x >= flagX) {
-    won = true;
-    score += 1000;
-    updateHUD();
-    playSound("coin");
-  }
-
-  if (mario.invincible > 0) mario.invincible--;
-
-  // Update Particles
+  // Update Particles & Popups
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.x += p.vx;
     p.y += p.vy;
-    p.vy += 0.2;
     p.life--;
     if (p.life <= 0) particles.splice(i, 1);
   }
-
-  // Update Popups
   for (let i = popupTexts.length - 1; i >= 0; i--) {
     const t = popupTexts[i];
-    t.y -= 0.8;
+    t.y -= 1;
     t.life--;
     if (t.life <= 0) popupTexts.splice(i, 1);
   }
-}
 
-function checkOverlap(a, b) {
-  return a.x < b.x + b.w &&
-         a.x + a.w > b.x &&
-         a.y < b.y + b.h &&
-         a.y + a.h > b.y;
-}
+  if (player.invincible > 0) player.invincible--;
 
-function hitBlock(p) {
-  if (p.type === "mystery" && !p.hit) {
-    p.hit = true;
-    score += 200;
-    updateHUD();
-    playSound("coin");
-    addPopup("+200", p.x + 10, p.y - 10);
-    spawnSparkles(p.x + 20, p.y, "#ffd700");
-  } else if (p.type === "brick") {
-    playSound("stomp");
-    spawnSparkles(p.x + 20, p.y + 20, "#c06030");
+  // Camera smooth trailing
+  const targetCam = Math.max(0, Math.min(worldWidth - W, player.x - W * 0.38));
+  camera += (targetCam - camera) * 0.12;
+
+  // Reach Golden Flag
+  if (player.x + player.w >= flagX && !won) {
+    won = true;
+    SFX.win();
+    clearedLevels[currentLevelIndex] = true;
+    try { localStorage.setItem("mario_runner_cleared", JSON.stringify(clearedLevels)); } catch (e) {}
+    const isFinal = currentLevelIndex + 1 >= LEVELS.length;
+    document.getElementById("message").textContent = isFinal
+      ? `🏆 ALL ${LEVELS.length} LEVELS CLEARED with ${coinCount} coins! Tap screen to play again from Level 1.`
+      : `🏆 LEVEL ${currentLevelIndex + 1} CLEAR! Tap screen or press SPACE for Level ${currentLevelIndex + 2}: ${LEVELS[currentLevelIndex + 1].name}!`;
   }
+
+  // Update HUD
+  document.getElementById("coins").textContent = coinCount;
+  document.getElementById("lives").textContent = lives;
+  document.getElementById("progress").textContent =
+    Math.min(100, Math.floor((player.x / flagX) * 100));
 }
 
-function loseLife() {
+function hurt() {
+  if (player.invincible > 0) return;
   lives--;
-  playSound("hit");
-  updateHUD();
+  SFX.hurt();
   if (lives <= 0) {
     gameOver = true;
+    document.getElementById("message").textContent = "💀 GAME OVER! Tap Restart to try again.";
   } else {
-    mario.x = Math.max(80, camera + 40);
-    mario.y = 200;
-    mario.vx = 0;
-    mario.vy = 0;
-    mario.invincible = 90;
+    resetPlayer();
   }
 }
 
-function addPopup(text, x, y) {
-  popupTexts.push({ text, x, y, life: 35 });
-}
-
-function spawnSparkles(x, y, color) {
-  for (let i = 0; i < 8; i++) {
-    particles.push({
-      x, y,
-      vx: (Math.random() - 0.5) * 5,
-      vy: (Math.random() - 0.8) * 6,
-      size: Math.random() * 3 + 2,
-      color,
-      life: 25
-    });
-  }
-}
-
-// Rendering
-function draw() {
-  // Background gradient (Sky)
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, "#48a0f8");
-  grad.addColorStop(0.7, "#7bc2ff");
-  grad.addColorStop(1, "#b5e0ff");
-  ctx.fillStyle = grad;
+// Visual Scenery & Parallax Background
+function drawBackground() {
+  const theme = LEVELS[currentLevelIndex].theme;
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, theme.sky[0]);
+  sky.addColorStop(0.7, theme.sky[1]);
+  sky.addColorStop(1, theme.sky[2]);
+  ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
 
-  // Distant Mountains (Parallax)
-  ctx.fillStyle = "rgba(70, 130, 180, 0.4)";
-  for (let i = -1; i < 8; i++) {
-    const mx = i * 400 - (camera * 0.2 % 400);
+  // Twinkling Stars (Night / Sky Kingdom)
+  if (theme.stars) {
+    for (let i = 0; i < 45; i++) {
+      const sx = ((i * 197 - camera * 0.04) % W + W) % W;
+      const sy = 25 + (i * 53) % 260;
+      const alpha = 0.4 + 0.5 * Math.abs(Math.sin(frame * 0.04 + i));
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+      ctx.fillRect(sx, sy, (i % 3 === 0) ? 3 : 2, (i % 3 === 0) ? 3 : 2);
+    }
+  }
+
+  // Sun or Moon
+  if (theme.celestial !== "none") {
+    const sunX = 820 - (camera * 0.05) % (W + 200);
+    const sunGrad = ctx.createRadialGradient(sunX, 80, 15, sunX, 80, 65);
+    if (theme.celestial === "moon") {
+      sunGrad.addColorStop(0, "#ffffff");
+      sunGrad.addColorStop(0.45, "#d8e8ff");
+      sunGrad.addColorStop(1, "rgba(216, 232, 255, 0)");
+    } else if (theme.celestial === "sunset") {
+      sunGrad.addColorStop(0, "#fff0a8");
+      sunGrad.addColorStop(0.4, "#ff7e47");
+      sunGrad.addColorStop(1, "rgba(255, 126, 71, 0)");
+    } else {
+      sunGrad.addColorStop(0, "#fff59d");
+      sunGrad.addColorStop(0.4, "#ffd54f");
+      sunGrad.addColorStop(1, "rgba(255, 213, 79, 0)");
+    }
+    ctx.fillStyle = sunGrad;
     ctx.beginPath();
-    ctx.moveTo(mx, 470);
-    ctx.lineTo(mx + 180, 260);
-    ctx.lineTo(mx + 360, 470);
+    ctx.arc(sunX, 80, 65, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Clouds (Parallax)
-  ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-  for (let i = -1; i < 7; i++) {
-    const cx = i * 480 - (camera * 0.4 % 480);
-    drawCloud(cx, 90 + (i % 3) * 35);
+  // Clouds (Parallax Layer 1)
+  if (!theme.lava) {
+    ctx.fillStyle = theme.stars ? "rgba(180, 205, 255, 0.2)" : "rgba(255, 255, 255, 0.85)";
+    for (let i = 0; i < 10; i++) {
+      const cx = ((i * 320 - camera * 0.18) % (W + 240) + W + 240) % (W + 240) - 80;
+      const cy = 50 + (i % 3) * 45;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+      ctx.arc(cx + 25, cy - 8, 30, 0, Math.PI * 2);
+      ctx.arc(cx + 50, cy, 26, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
+  // Mountain Ranges (Parallax Layer 2)
+  for (let i = 0; i < 9; i++) {
+    const mx = i * 280 - (camera * 0.3) % 2520;
+    ctx.fillStyle = theme.mountain;
+    ctx.beginPath();
+    ctx.moveTo(mx - 80, H);
+    ctx.lineTo(mx + 110, 310);
+    ctx.lineTo(mx + 300, H);
+    ctx.fill();
+  }
+
+  // Midground Hills (Parallax Layer 3)
+  for (let i = 0; i < 14; i++) {
+    const hx = i * 210 - (camera * 0.55) % 2940;
+    ctx.fillStyle = theme.hill;
+    ctx.beginPath();
+    ctx.arc(hx + 90, 480, 100, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = theme.tree;
+    ctx.beginPath();
+    ctx.arc(hx + 90, 370, 24, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Molten Lava Glow at Bottom (Lava Cavern)
+  if (theme.lava) {
+    const lavaGrad = ctx.createLinearGradient(0, H - 55, 0, H);
+    lavaGrad.addColorStop(0, "rgba(255, 69, 0, 0)");
+    lavaGrad.addColorStop(0.6, "rgba(255, 69, 0, 0.55)");
+    lavaGrad.addColorStop(1, "rgba(255, 200, 0, 0.9)");
+    ctx.fillStyle = lavaGrad;
+    ctx.fillRect(0, H - 55, W, 55);
+  }
+}
+
+function drawPlatform(p) {
+  const theme = LEVELS[currentLevelIndex].theme;
+  ctx.fillStyle = theme.brick;
+  ctx.fillRect(p.x, p.y, p.w, p.h);
+
+  ctx.fillStyle = theme.mortar;
+  for (let y = p.y + 20; y < p.y + p.h; y += 22) {
+    ctx.fillRect(p.x, y, p.w, 3);
+    const offset = ((y - p.y) % 44 === 0) ? 0 : 20;
+    for (let x = p.x + offset; x < p.x + p.w; x += 40) {
+      ctx.fillRect(x, y, 3, 22);
+    }
+  }
+
+  // Top Layer
+  ctx.fillStyle = theme.top;
+  ctx.fillRect(p.x, p.y, p.w, 14);
+  ctx.fillStyle = theme.topTrim;
+  for (let x = p.x + 4; x < p.x + p.w - 6; x += 12) {
+    ctx.beginPath();
+    ctx.moveTo(x, p.y + 14);
+    ctx.lineTo(x + 5, p.y + 20);
+    ctx.lineTo(x + 10, p.y + 14);
+    ctx.fill();
+  }
+}
+
+function drawPlayer() {
+  if (player.invincible > 0 && Math.floor(frame / 4) % 2 === 0) return;
+
+  ctx.save();
+  ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
+  ctx.scale(player.facing, 1);
+
+  const runStep = Math.floor(player.runTimer) % 4;
+  const isJumping = !player.grounded;
+
+  // Cap (Red)
+  ctx.fillStyle = "#e61919";
+  ctx.fillRect(-10, -21, 24, 7);
+  ctx.fillRect(2, -18, 12, 4);
+
+  // Face
+  ctx.fillStyle = "#ffd199";
+  ctx.fillRect(-8, -14, 18, 10);
+  ctx.fillStyle = "#5c2c16";
+  ctx.fillRect(-11, -16, 5, 8);
+  ctx.fillRect(2, -9, 8, 4);
+  ctx.fillStyle = "#0c1527";
+  ctx.fillRect(3, -13, 3, 4);
+
+  // Overalls & Shirt
+  ctx.fillStyle = "#e61919";
+  ctx.fillRect(-10, -4, 20, 10);
+  ctx.fillStyle = "#1e56d0";
+  ctx.fillRect(-8, 0, 16, 12);
+  ctx.fillStyle = "#ffdd00";
+  ctx.fillRect(1, 2, 3, 3);
+  ctx.fillRect(-6, 2, 3, 3);
+
+  // Arms
+  ctx.fillStyle = "#ffd199";
+  if (isJumping) {
+    ctx.fillStyle = "#e61919";
+    ctx.fillRect(4, -14, 6, 8);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(5, -18, 6, 6);
+  } else {
+    const armOffset = runStep === 1 ? -4 : (runStep === 3 ? 4 : 0);
+    ctx.fillRect(-12 + armOffset, 2, 5, 5);
+    ctx.fillRect(7 - armOffset, 2, 5, 5);
+  }
+
+  // Legs
+  ctx.fillStyle = "#5c2c16";
+  if (isJumping) {
+    ctx.fillRect(-11, 10, 8, 7);
+    ctx.fillRect(3, 8, 8, 6);
+  } else if (player.vx !== 0) {
+    if (runStep === 0 || runStep === 2) {
+      ctx.fillRect(-8, 12, 7, 9);
+      ctx.fillRect(2, 12, 7, 9);
+    } else if (runStep === 1) {
+      ctx.fillRect(-12, 10, 8, 8);
+      ctx.fillRect(4, 13, 8, 8);
+    } else {
+      ctx.fillRect(-4, 13, 8, 8);
+      ctx.fillRect(6, 10, 8, 8);
+    }
+  } else {
+    ctx.fillRect(-8, 12, 7, 9);
+    ctx.fillRect(2, 12, 7, 9);
+  }
+
+  ctx.restore();
+}
+
+function drawEnemy(e) {
+  ctx.save();
+  ctx.translate(e.x + e.w / 2, e.y + e.h / 2);
+
+  if (e.squishTimer > 0) {
+    ctx.scale(1.3, 0.3);
+    ctx.fillStyle = "#793f18";
+    ctx.beginPath();
+    ctx.arc(0, 0, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  const wobble = Math.sin(frame * 0.18) * 2;
+
+  // Head
+  ctx.fillStyle = LEVELS[currentLevelIndex].theme.enemyBody;
+  ctx.beginPath();
+  ctx.moveTo(-15, 6);
+  ctx.quadraticCurveTo(-16, -16, 0, -16);
+  ctx.quadraticCurveTo(16, -16, 15, 6);
+  ctx.closePath();
+  ctx.fill();
+
+  // Face
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(-9, -7, 5, 8);
+  ctx.fillRect(4, -7, 5, 8);
+  ctx.fillStyle = "#0c1527";
+  ctx.fillRect(-7, -5, 3, 5);
+  ctx.fillRect(4, -5, 3, 5);
+  ctx.fillStyle = "#4a2107";
+  ctx.fillRect(-10, -9, 7, 2);
+  ctx.fillRect(3, -9, 7, 2);
+
+  // Feet
+  ctx.fillStyle = "#2d1607";
+  ctx.fillRect(-13, 8 - wobble, 9, 6);
+  ctx.fillRect(4, 8 + wobble, 9, 6);
+
+  ctx.restore();
+}
+
+function draw() {
+  drawBackground();
   ctx.save();
   ctx.translate(-camera, 0);
 
-  // Platforms & Blocks
+  // Platforms
   for (const p of platforms) drawPlatform(p);
 
   // Coins
@@ -927,7 +1783,6 @@ function draw() {
   ctx.fillStyle = "#1e283d";
   ctx.fillRect(flagX + 75, 410, 40, 60);
 
-  // Mario
   drawPlayer();
   ctx.restore();
 
@@ -936,165 +1791,27 @@ function draw() {
     ctx.fillStyle = "rgba(9, 14, 26, 0.88)";
     ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "center";
-    ctx.font = "900 42px 'Orbitron', sans-serif";
+    ctx.font = "900 40px 'Orbitron', sans-serif";
     ctx.fillStyle = won ? "#ffcc00" : "#ff3b4b";
-    ctx.fillText(won ? "STAGE CLEAR!" : "GAME OVER", W / 2, H / 2 - 15);
-    ctx.font = "700 15px 'Inter', sans-serif";
-    ctx.fillStyle = "#9ab4d6";
-    ctx.fillText("Tap screen or click Restart to play again", W / 2, H / 2 + 30);
-  }
-}
-
-function drawCloud(x, y) {
-  ctx.beginPath();
-  ctx.arc(x, y, 22, 0, Math.PI * 2);
-  ctx.arc(x + 24, y - 8, 26, 0, Math.PI * 2);
-  ctx.arc(x + 50, y, 22, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function drawPlatform(p) {
-  if (p.type === "ground") {
-    // Grass top
-    ctx.fillStyle = "#5cb85c";
-    ctx.fillRect(p.x, p.y, p.w, 14);
-    // Dirt body
-    ctx.fillStyle = "#8a5836";
-    ctx.fillRect(p.x, p.y + 14, p.w, p.h - 14);
-    ctx.fillStyle = "#694025";
-    for (let bx = p.x + 8; bx < p.x + p.w - 10; bx += 26) {
-      ctx.fillRect(bx, p.y + 24, 12, 10);
-      ctx.fillRect(bx + 10, p.y + 44, 12, 10);
+    const isFinal = currentLevelIndex + 1 >= LEVELS.length;
+    if (won) {
+      ctx.fillText(isFinal ? "ALL LEVELS CLEARED!" : `LEVEL ${currentLevelIndex + 1} CLEAR!`, W / 2, H / 2 - 22);
+      ctx.font = "700 16px 'Inter', sans-serif";
+      ctx.fillStyle = "#00f5a0";
+      ctx.fillText(
+        isFinal
+          ? `Final Coins: ${coinCount} — Tap screen or press SPACE to play again!`
+          : `Next: Level ${currentLevelIndex + 2} (${LEVELS[currentLevelIndex + 1].name}) — Tap screen or press SPACE!`,
+        W / 2,
+        H / 2 + 22
+      );
+    } else {
+      ctx.fillText("GAME OVER", W / 2, H / 2 - 15);
+      ctx.font = "700 15px 'Inter', sans-serif";
+      ctx.fillStyle = "#9ab4d6";
+      ctx.fillText("Tap screen or click Restart to retry this level", W / 2, H / 2 + 30);
     }
-  } else if (p.type === "brick") {
-    ctx.fillStyle = "#b8532f";
-    ctx.fillRect(p.x, p.y, p.w, p.h);
-    ctx.strokeStyle = "#461c0d";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(p.x, p.y, p.w, p.h);
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y + 20); ctx.lineTo(p.x + p.w, p.y + 20);
-    ctx.moveTo(p.x + 20, p.y); ctx.lineTo(p.x + 20, p.y + 20);
-    ctx.moveTo(p.x + 10, p.y + 20); ctx.lineTo(p.x + 10, p.y + 40);
-    ctx.moveTo(p.x + 30, p.y + 20); ctx.lineTo(p.x + 30, p.y + 40);
-    ctx.stroke();
-  } else if (p.type === "mystery") {
-    ctx.fillStyle = p.hit ? "#7a634e" : "#f59e0b";
-    ctx.fillRect(p.x, p.y, p.w, p.h);
-    ctx.strokeStyle = "#452e18";
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(p.x, p.y, p.w, p.h);
-    if (!p.hit) {
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 22px 'Press Start 2P', monospace";
-      ctx.fillText("?", p.x + 10, p.y + 28);
-    }
-  } else if (p.type === "pipe") {
-    // Pipe Rim
-    ctx.fillStyle = "#1e9938";
-    ctx.fillRect(p.x - 3, p.y, p.w + 6, 22);
-    ctx.strokeStyle = "#0b4e19";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(p.x - 3, p.y, p.w + 6, 22);
-    // Pipe Body
-    ctx.fillRect(p.x, p.y + 22, p.w, p.h - 22);
-    ctx.strokeRect(p.x, p.y + 22, p.w, p.h - 22);
-    // Pipe Highlight
-    ctx.fillStyle = "#4be06c";
-    ctx.fillRect(p.x + 6, p.y + 2, 6, 18);
-    ctx.fillRect(p.x + 6, p.y + 22, 6, p.h - 22);
   }
-}
-
-function drawPlayer() {
-  if (mario.invincible > 0 && Math.floor(frame / 4) % 2 === 0) return;
-
-  ctx.save();
-  ctx.translate(mario.x + mario.w / 2, mario.y + mario.h / 2);
-  if (mario.facing === "left") ctx.scale(-1, 1);
-
-  // Red Cap
-  ctx.fillStyle = "#ff2233";
-  ctx.fillRect(-12, -24, 22, 10);
-  ctx.fillRect(-6, -26, 16, 4);
-
-  // Face / Skin
-  ctx.fillStyle = "#ffc599";
-  ctx.fillRect(-10, -14, 18, 12);
-  // Mustache & Eye
-  ctx.fillStyle = "#4a2408";
-  ctx.fillRect(0, -14, 4, 5); // Eye
-  ctx.fillRect(-4, -6, 14, 5); // Mustache
-  // Ear
-  ctx.fillStyle = "#f5aa76";
-  ctx.fillRect(-13, -12, 4, 6);
-
-  // Blue Overalls
-  ctx.fillStyle = "#0055dd";
-  ctx.fillRect(-11, -2, 22, 18);
-  // Red Shirt Sleeves
-  ctx.fillStyle = "#ff2233";
-  ctx.fillRect(-14, -2, 4, 10);
-  ctx.fillRect(9, -2, 4, 10);
-
-  // Yellow Buttons
-  ctx.fillStyle = "#ffea00";
-  ctx.fillRect(-2, 2, 3, 3);
-
-  // Legs / Running animation
-  const isMoving = Math.abs(mario.vx) > 0.5 && mario.grounded;
-  const legOffset = isMoving ? Math.sin(frame * 0.3) * 6 : 0;
-
-  ctx.fillStyle = "#5a2d0c"; // Shoes
-  ctx.fillRect(-13 - legOffset, 16, 11, 8);
-  ctx.fillRect(2 + legOffset, 16, 11, 8);
-
-  ctx.restore();
-}
-
-function drawEnemy(e) {
-  ctx.save();
-  ctx.translate(e.x + e.w / 2, e.y + e.h / 2);
-
-  if (e.squishTimer > 0) {
-    // Squished Goomba
-    ctx.fillStyle = "#8a4513";
-    ctx.beginPath();
-    ctx.ellipse(0, 10, 18, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    return;
-  }
-
-  // Goomba Head
-  ctx.fillStyle = "#8a4513";
-  ctx.beginPath();
-  ctx.arc(0, -2, 17, Math.PI, 0);
-  ctx.lineTo(15, 12);
-  ctx.lineTo(-15, 12);
-  ctx.closePath();
-  ctx.fill();
-
-  // Eyes
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(-9, -2, 5, 9);
-  ctx.fillRect(4, -2, 5, 9);
-  ctx.fillStyle = "#000000";
-  ctx.fillRect(-6, 0, 3, 6);
-  ctx.fillRect(4, 0, 3, 6);
-
-  // Eyebrows
-  ctx.fillStyle = "#000000";
-  ctx.fillRect(-11, -6, 8, 3);
-  ctx.fillRect(3, -6, 8, 3);
-
-  // Feet
-  const footAnim = Math.sin(frame * 0.25) * 3;
-  ctx.fillStyle = "#1e1e1e";
-  ctx.fillRect(-15 + footAnim, 11, 10, 6);
-  ctx.fillRect(5 - footAnim, 11, 10, 6);
-
-  ctx.restore();
 }
 
 function loop() {
@@ -1120,12 +1837,20 @@ document.addEventListener("gesturestart", e => { if (e.cancelable) e.preventDefa
 document.addEventListener("gesturechange", e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 document.addEventListener("gestureend", e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 
-// Multi-touch Pointer Binder
-function bindPointerBtn(id, key) {
+// Multi-touch Pointer Binder with Audio Unlock & Pointer Capture
+function bindPointerBtn(id, key, allowOverlayAdvance = false) {
   const el = document.getElementById(id);
   if (!el) return;
   const press = e => {
     if (e.cancelable) e.preventDefault();
+    SFX.init();
+    if (allowOverlayAdvance) {
+      if (won) { nextLevel(); return; }
+      if (gameOver) { restart(); return; }
+    }
+    if (el.setPointerCapture && e.pointerId !== undefined) {
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    }
     el.classList.add("pressed");
     keys[key] = true;
   };
@@ -1136,25 +1861,97 @@ function bindPointerBtn(id, key) {
   };
   el.addEventListener("pointerdown", press);
   el.addEventListener("pointerup", release);
-  el.addEventListener("pointerleave", release);
   el.addEventListener("pointercancel", release);
+  el.addEventListener("lostpointercapture", release);
   el.addEventListener("contextmenu", e => { e.preventDefault(); return false; });
 }
 
-// On-screen Two-Thumb Mobile Controls
-bindPointerBtn("btnTouchLeft", "btnLeft");
-bindPointerBtn("btnTouchRight", "btnRight");
-bindPointerBtn("btnTouchJump", "jump");
+// Slide-friendly D-Pad for Mobile Left/Right (lets thumb slide smoothly between Left and Right)
+(function bindSlideDpad() {
+  const cluster = document.getElementById("dpadCluster");
+  const btnL = document.getElementById("btnTouchLeft");
+  const btnR = document.getElementById("btnTouchRight");
+  if (!cluster || !btnL || !btnR) return;
+
+  const activePointers = new Map();
+
+  function syncDpad() {
+    let leftActive = false;
+    let rightActive = false;
+    for (const dir of activePointers.values()) {
+      if (dir === "left") leftActive = true;
+      if (dir === "right") rightActive = true;
+    }
+    keys.btnLeft = leftActive;
+    keys.btnRight = rightActive;
+    btnL.classList.toggle("pressed", leftActive);
+    btnR.classList.toggle("pressed", rightActive);
+  }
+
+  function dirFromPoint(clientX) {
+    const rL = btnL.getBoundingClientRect();
+    const rR = btnR.getBoundingClientRect();
+    const mid = (rL.right + rR.left) / 2;
+    return clientX <= mid ? "left" : "right";
+  }
+
+  cluster.addEventListener("pointerdown", e => {
+    if (e.cancelable) e.preventDefault();
+    SFX.init();
+    if (cluster.setPointerCapture && e.pointerId !== undefined) {
+      try { cluster.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    activePointers.set(e.pointerId, dirFromPoint(e.clientX));
+    syncDpad();
+  });
+
+  cluster.addEventListener("pointermove", e => {
+    if (!activePointers.has(e.pointerId)) return;
+    if (e.cancelable) e.preventDefault();
+    activePointers.set(e.pointerId, dirFromPoint(e.clientX));
+    syncDpad();
+  });
+
+  const endPointer = e => {
+    if (!activePointers.has(e.pointerId)) return;
+    if (e.cancelable) e.preventDefault();
+    activePointers.delete(e.pointerId);
+    syncDpad();
+  };
+
+  cluster.addEventListener("pointerup", endPointer);
+  cluster.addEventListener("pointercancel", endPointer);
+  cluster.addEventListener("lostpointercapture", endPointer);
+  cluster.addEventListener("contextmenu", e => { e.preventDefault(); return false; });
+})();
+
+// On-screen Jump Mobile Control (also advances/restarts on overlay)
+bindPointerBtn("btnTouchJump", "jump", true);
 
 // Desktop Controls
 bindPointerBtn("left", "btnLeft");
 bindPointerBtn("right", "btnRight");
-bindPointerBtn("jump", "jump");
+bindPointerBtn("jump", "jump", true);
 
-// Tap on canvas to Jump or Restart
+// Clear stuck keys if mobile browser loses focus / switches apps
+function clearAllKeys() {
+  for (const k of Object.keys(keys)) keys[k] = false;
+  document.querySelectorAll(".touch-btn.pressed").forEach(el => el.classList.remove("pressed"));
+}
+window.addEventListener("blur", clearAllKeys);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearAllKeys();
+});
+
+// Tap on canvas to Jump or Advance/Restart
 canvas.addEventListener("pointerdown", e => {
   if (e.cancelable) e.preventDefault();
-  if (gameOver || won) {
+  SFX.init();
+  if (won) {
+    nextLevel();
+    return;
+  }
+  if (gameOver) {
     restart();
     return;
   }
@@ -1167,14 +1964,28 @@ canvas.addEventListener("contextmenu", e => { e.preventDefault(); return false; 
 // Keyboard Listeners
 document.addEventListener("keydown", e => {
   if (["ArrowLeft", "ArrowRight", "ArrowUp", " "].includes(e.key)) e.preventDefault();
+  if (won && (e.key === " " || e.key === "Enter")) {
+    nextLevel();
+    return;
+  }
+  if (gameOver && (e.key === " " || e.key === "Enter")) {
+    restart();
+    return;
+  }
   keys[e.key === " " ? " " : e.key] = true;
   if (e.key.toLowerCase() === "r") restart();
   if (e.key.toLowerCase() === "f") toggleFullscreen();
+  if (e.key.toLowerCase() === "l") {
+    const modal = document.getElementById("levelModal");
+    if (modal.classList.contains("open")) closeLevelModal();
+    else openLevelModal();
+  }
 });
 document.addEventListener("keyup", e => {
   keys[e.key === " " ? " " : e.key] = false;
 });
 
+loadLevel(0, false);
 loop();
 </script>
 </body>
