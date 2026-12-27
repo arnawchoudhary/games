@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Treasure Quiz | Arnaw Studios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,16 +11,25 @@
 <style>
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   font-family: 'Inter', sans-serif;
   color: white;
   background: radial-gradient(circle at 50% 10%, #172747 0%, #080d1a 60%, #03060d 100%);
   overflow-x: hidden;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* Background Particle Canvas */
@@ -35,9 +44,12 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 6%;
-  background: rgba(10, 16, 30, 0.75);
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top)) max(6%, env(safe-area-inset-right)) 12px max(6%, env(safe-area-inset-left));
+  background: rgba(10, 16, 30, 0.82);
   backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid rgba(255, 215, 0, 0.2);
   position: sticky;
   top: 0;
@@ -150,6 +162,9 @@ button {
   border: none;
   transition: all 0.2s;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  min-height: 44px;
 }
 button:active {
   transform: scale(0.97);
@@ -388,13 +403,85 @@ footer {
   letter-spacing: 1px;
 }
 
+@media (hover: none) {
+  .primary:hover, .secondary:hover, .level:hover:not(.locked), .answer:hover:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
 @media(max-width: 600px) {
+  header {
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    gap: 8px;
+  }
+  .logo {
+    font-size: 17px;
+  }
+  .stats {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    padding: 6px 10px;
+    font-size: 11px;
+    border-radius: 14px;
+  }
+  main {
+    width: 94%;
+    margin: 16px auto 30px;
+  }
+  .panel {
+    border-radius: 20px;
+    padding: 18px 16px;
+  }
+  .topline {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .level-grid {
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
   }
+  .level {
+    min-height: 78px;
+    padding: 8px 4px;
+    border-radius: 14px;
+  }
+  .question {
+    font-size: 19px;
+    margin: 12px 0 18px;
+  }
   .answers {
     grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .answer {
+    min-height: 54px;
+    padding: 14px 16px;
+    font-size: 15px;
+  }
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .actions > div {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+  .actions > div > button {
+    flex: 1;
+  }
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+  }
+}
+
+@media(max-width: 380px) {
+  .level-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 </style>
@@ -407,7 +494,7 @@ footer {
 <header>
   <div class="logo">💎 TREASURE <span>QUIZ</span></div>
   <div class="stats">
-    <div class="stat"><span id="streakBadge">🔥 2X COMBO</span></div>
+    <span id="streakBadge">🔥 2X COMBO</span>
     <div class="stat">🪙 Coins: <b id="headerScore">0</b></div>
     <div class="stat">🗝️ Vaults: <b id="headerLevels">0/20</b></div>
   </div>
@@ -516,6 +603,9 @@ const AudioFX = {
   ctx: null,
   init() {
     if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
   },
   tone(freq, type, duration, vol=0.1, slide=0) {
     try {
@@ -821,12 +911,14 @@ function showHome() {
   hideAll();
   AudioFX.click();
   document.getElementById("home").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function showLevels() {
   hideAll();
   AudioFX.click();
   document.getElementById("levels").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 
   const grid = document.getElementById("levelGrid");
   grid.innerHTML = "";
@@ -867,6 +959,7 @@ function startLevel(i) {
   document.getElementById("levelTitle").textContent = levels[i].title;
 
   renderQuestion();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function renderQuestion() {
@@ -875,6 +968,8 @@ function renderQuestion() {
   answered = false;
   hintUsed = false;
   fiftyUsed = false;
+  document.getElementById("hintBtn").disabled = false;
+  document.getElementById("fiftyBtn").disabled = false;
 
   document.getElementById("questionCount").textContent =
     "Riddle " + (questionIndex + 1) + " of 5";
@@ -956,6 +1051,7 @@ function showHint() {
 
   const q = levels[currentLevel].questions[questionIndex];
   hintUsed = true;
+  document.getElementById("hintBtn").disabled = true;
   AudioFX.click();
   feedback.innerHTML = "💡 <b>HINT:</b> " + q[3];
   feedback.style.color = "#ffd700";
@@ -964,6 +1060,7 @@ function showHint() {
 function useFiftyFifty() {
   if (answered || fiftyUsed) return;
   fiftyUsed = true;
+  document.getElementById("fiftyBtn").disabled = true;
   AudioFX.click();
 
   const q = levels[currentLevel].questions[questionIndex];
@@ -1006,6 +1103,7 @@ function finishLevel() {
 
   document.getElementById("result").classList.remove("hidden");
   document.getElementById("resultScore").textContent = levelScore + "/50";
+  window.scrollTo({ top: 0, behavior: "smooth" });
 
   const perfect = levelScore === 50;
   const last = currentLevel === 19;
