@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -160,7 +161,6 @@ nav a:hover{
 }
 
 .sun{display:none}
-
 :root[data-theme="dark"] .sun{display:block}
 :root[data-theme="dark"] .moon{display:none}
 
@@ -479,16 +479,16 @@ h2{
   padding:28px;
 }
 
-.avatar{
-  width:104px;
-  height:104px;
-  border-radius:24px;
-  background:var(--surface2);
+.founder-photo{
   display:block;
+  width:100%;
+  aspect-ratio:4 / 3;
+  max-height:260px;
   object-fit:cover;
-  object-position:center center;
-  border:3px solid var(--surface);
-  box-shadow:0 4px 14px rgba(14,26,46,.12);
+  object-position:center 42%;
+  border-radius:15px;
+  border:1px solid var(--line);
+  box-shadow:0 8px 22px rgba(14,26,46,.12);
 }
 
 .id h3{
@@ -598,7 +598,6 @@ footer .brand b{
 
 <header>
   <div class="wrap bar">
-
     <a class="brand" href="#top" aria-label="Arnaw Labs home">
       <svg role="img" aria-hidden="true"><use href="#logo"/></svg>
       <span class="brand-text">
@@ -618,14 +617,12 @@ footer .brand b{
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 12.800A9 9 0 1111.200 3a7 7 0 009.800 9.800z"/>
         </svg>
-
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <circle cx="12" cy="12" r="4"/>
           <path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>
         </svg>
       </button>
     </nav>
-
   </div>
 </header>
 
@@ -635,16 +632,14 @@ footer .brand b{
   <div class="hero">
     <div>
       <h1>Projects built with real code and real care.</h1>
-
       <p>
         Arnaw Labs is the creative Labs of Arnaw Choudhary.
         Explore browser games, useful tools and creative projects,
         all made with curiosity and care.
       </p>
-
       <div class="cta">
-        <a class="btn primary" href="#projects">Explore projects</a>
-        <a class="btn" href="#about">Meet the creator</a>
+        <a class="btn primary" href="#projects">Explore our work</a>
+        <a class="btn" href="#about">Meet the founder</a>
       </div>
     </div>
 
@@ -663,7 +658,6 @@ footer .brand b{
   </div>
 
   <section id="projects">
-
     <h2>Project collection</h2>
     <p class="lead">
       Explore games, creative tools and things built at Arnaw Labs.
@@ -741,7 +735,6 @@ footer .brand b{
         </div>
       </article>
 
-      <!-- MEDIN -->
       <article class="card" style="--c:#159B91">
         <div class="art"><b>M</b><span>Healthcare</span></div>
         <div class="body">
@@ -752,14 +745,12 @@ footer .brand b{
         </div>
       </article>
 
-   
     </div>
   </section>
 
   <section id="about" class="about">
-
     <div class="id">
-      <img class="avatar" src="arnaw.png" alt="Portrait of Arnaw Choudhary" width="104" height="104" loading="eager">
+      <img class="founder-photo" src="arnaw-photo.webp" alt="Arnaw Labs profile photo" width="1042" height="846" loading="eager">
 
       <h3>Arnaw Choudhary</h3>
       <p>Creator, developer and coder</p>
@@ -769,7 +760,6 @@ footer .brand b{
           <span>Labs</span>
           <b>Arnaw Labs</b>
         </div>
-
         <div>
           <span>Specialty</span>
           <b>Logic, game design and creative coding</b>
@@ -779,7 +769,6 @@ footer .brand b{
 
     <div class="about-text">
       <h2>Coder, innovator and creator</h2>
-
       <p>
         I turn creative ideas into interactive experiences.
         From browser games and driving simulations to useful tools
@@ -787,13 +776,11 @@ footer .brand b{
         game mechanics, artificial intelligence, clean code and
         thoughtful design.
       </p>
-
       <p>
         My goal is to build projects that are fun to use,
         spark creativity and teach something along the way.
       </p>
     </div>
-
   </section>
 
   <section id="contact">
@@ -802,7 +789,6 @@ footer .brand b{
       Found a bug or have an idea for the next project?
       Reach out through GitHub.
     </p>
-
     <div class="cta">
       <a class="btn primary" href="https://github.com/arnawchoudhary">
         Visit GitHub profile
@@ -815,20 +801,16 @@ footer .brand b{
 
 <footer>
   <div class="wrap">
-
     <a class="brand" href="#top">
       <svg aria-hidden="true"><use href="#logo"/></svg>
       <span class="brand-text"><b>Arnaw Labs</b></span>
     </a>
-
-    <span>&copy; 2026 Arnaw Labs. All rights reserved.</span>
-
+    <span>&copy; 2027 Arnaw Labs. All rights reserved.</span>
   </div>
 </footer>
 
 <script>
 (function(){
-
   var root=document.documentElement;
   var key='arnaw-theme';
   var saved=null;
@@ -846,7 +828,6 @@ footer .brand b{
   );
 
   document.getElementById('theme').addEventListener('click',function(){
-
     var next=
       root.getAttribute('data-theme')==='dark'
       ? 'light'
@@ -857,9 +838,7 @@ footer .brand b{
     try{
       localStorage.setItem(key,next);
     }catch(e){}
-
   });
-
 })();
 </script>
 
